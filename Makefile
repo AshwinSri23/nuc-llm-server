@@ -1,4 +1,4 @@
-# Single-user LLM server on an Intel NUC (OVMS + Qwen3-8B on the Arc iGPU). See README.md.
+# Single-user LLM server on an Intel NUC (OVMS + Gemma 4 26B-A4B on the Arc iGPU). See README.md.
 .PHONY: install uninstall check
 install:          ## install or update the server on this machine (models, 64k export, OVMS + warm-up services)
 	scripts/install.sh site.yml

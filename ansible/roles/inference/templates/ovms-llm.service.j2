@@ -1,15 +1,19 @@
 [Unit]
-Description=OpenVINO Model Server: Qwen3-8B on the iGPU (single-user LLM endpoint, :8000/v3)
+Description=OpenVINO Model Server: single-user LLM endpoint on the iGPU (:8000/v3)
 After=docker.service network-online.target
 Requires=docker.service
 
 [Service]
-Environment=MODELS_DIR={{ models_dir }}/ov
+Environment=MODELS_DIR={{ models_dir }}
+Environment=MODEL_NAME={{ model_name }}
+Environment=MODEL_DIR={{ model_repo | basename }}
+Environment=TOOL_PARSER={{ tool_parser }}
+Environment=REASONING_PARSER={{ reasoning_parser }}
 ExecStart={{ project_dir }}/scripts/ovms_up.sh
 # pre-load any saved request prefixes (warmup_dir/*.json) into the prefix cache; a no-op if there are none
 ExecStartPost=/usr/bin/python3 {{ project_dir }}/scripts/ovms_warm.py {{ warmup_dir }}
 TimeoutStartSec=900
-ExecStop=/usr/bin/docker stop ovms-qwen3
+ExecStop=/usr/bin/docker stop ovms-llm
 Restart=always
 RestartSec=5
 

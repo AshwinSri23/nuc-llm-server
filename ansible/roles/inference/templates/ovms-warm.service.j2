@@ -1,8 +1,8 @@
 [Unit]
 Description=Re-warm the OVMS prefix cache with today's date in saved prompts (UTC)
-After=ovms-qwen3.service
+After=ovms-llm.service
 # Requisite (not Requires): only warm a running server, never start a deliberately stopped one
-Requisite=ovms-qwen3.service
+Requisite=ovms-llm.service
 
 [Service]
 Type=oneshot

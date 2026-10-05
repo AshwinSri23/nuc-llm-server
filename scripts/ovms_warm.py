@@ -16,25 +16,27 @@ import urllib.request
 BASE = "http://127.0.0.1:8000/v3"
 
 
-def ready(timeout=900):
+def served_model(timeout=900):
+    """The served model's name, once it is loaded (the REST port answers with an empty list while loading)."""
     t0 = time.time()
     while time.time() - t0 < timeout:
         try:
             with urllib.request.urlopen(f"{BASE}/models", timeout=3) as r:
-                if b"qwen3" in r.read():
-                    return True
+                data = json.loads(r.read()).get("data") or []
+                if data:
+                    return data[0]["id"]
         except Exception:  # noqa: BLE001 - server still starting
             pass
         time.sleep(2)
-    return False
+    return None
 
 
-def refresh(text: str) -> str:
+def refresh(text: str, model: str) -> str:
     """Agents often stamp 'Conversation started: <UTC date>' and 'Model: <name>' into their system prompt, before the
     tool schemas, so a stale date would stop the cache match early: patch both to what the client will send today."""
     today = datetime.datetime.now(datetime.timezone.utc).strftime("%A, %B %d, %Y")
     text = re.sub(r"Conversation started: [^(\n]*\(UTC, UTC\+00:00\)", f"Conversation started: {today} (UTC, UTC+00:00)", text)
-    return re.sub(r"(?m)^Model: .*$", "Model: qwen3-8b", text)
+    return re.sub(r"(?m)^Model: .*$", f"Model: {model}", text)
 
 
 def main():
@@ -43,15 +45,16 @@ def main():
         paths += sorted(glob.glob(os.path.join(arg, "*.json"))) if os.path.isdir(arg) else [arg]
     if not paths:
         return 0                                     # nothing saved to warm
-    if not ready():
+    model = served_model()
+    if not model:
         print("ovms_warm: server not ready, skipping", flush=True)
         return 0                                     # never fail the service because of warm-up
     for path in paths:
         req = json.load(open(path))
         for m in req["messages"]:
             if m.get("role") == "system":
-                m["content"] = refresh(m["content"])
-        body = {"model": "qwen3-8b", "messages": req["messages"], "max_tokens": 1, "temperature": 0, "stream": False,
+                m["content"] = refresh(m["content"], model)
+        body = {"model": model, "messages": req["messages"], "max_tokens": 1, "temperature": 0, "stream": False,
                 "chat_template_kwargs": {"enable_thinking": False}}
         if req.get("tools"):
             body["tools"] = req["tools"]

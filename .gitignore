@@ -31,5 +31,4 @@ pytest.ini
 scripts/*
 !scripts/ovms_up.sh
 !scripts/ovms_warm.py
-!scripts/export_qwen3_yarn.sh
 !scripts/install.sh
