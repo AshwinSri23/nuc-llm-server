@@ -1,0 +1,22 @@
+---
+- name: Refresh package index with plain apt-get (the apt module aborts on any unreachable third-party repo on the host)
+  ansible.builtin.command: apt-get update
+  changed_when: false
+- name: Base packages (Python for the model export)
+  ansible.builtin.apt:
+    name: [python3-venv, python3-pip, curl]
+    state: present
+    update_cache: false
+- name: Is Docker already installed?
+  ansible.builtin.command: which docker
+  register: docker_bin
+  changed_when: false
+  failed_when: false
+- name: Docker (OVMS runs in a container; skipped if any Docker is already present, to avoid docker-ce conflicts)
+  ansible.builtin.apt: {name: docker.io, state: present}
+  when: docker_bin.rc != 0
+- name: Directories
+  ansible.builtin.file: {path: "{{ item }}", state: directory, mode: "0755"}
+  loop: ["{{ project_dir }}", "{{ models_dir }}", "{{ models_dir }}/ov", "{{ models_dir }}/hf", "{{ warmup_dir }}"]
+- name: Deploy the server scripts
+  ansible.builtin.copy: {src: "{{ playbook_dir }}/../scripts", dest: "{{ project_dir }}/", mode: preserve}

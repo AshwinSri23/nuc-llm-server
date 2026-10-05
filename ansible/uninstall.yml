@@ -1,0 +1,15 @@
+---
+# make uninstall: stop and remove the services and deployed scripts. Downloaded/exported models are kept.
+- name: Remove the LLM server
+  hosts: nucs
+  tasks:
+    - name: Stop and disable services
+      ansible.builtin.systemd_service: {name: "{{ item }}", state: stopped, enabled: false}
+      loop: [ovms-warm.timer, ovms-warm.service, ovms-qwen3.service]
+      failed_when: false
+    - name: Remove deployed scripts and units
+      ansible.builtin.file: {path: "{{ item }}", state: absent}
+      loop: ["{{ project_dir }}", /etc/systemd/system/ovms-qwen3.service, /etc/systemd/system/ovms-warm.service,
+             /etc/systemd/system/ovms-warm.timer]
+    - name: Reload systemd
+      ansible.builtin.systemd_service: {daemon_reload: true}

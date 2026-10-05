@@ -1,0 +1,6 @@
+---
+- name: Single-user LLM server (Intel NUC, Arc iGPU, OpenVINO Model Server)
+  hosts: nucs
+  roles:
+    - common
+    - inference

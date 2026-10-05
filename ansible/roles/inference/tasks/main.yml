@@ -1,0 +1,3 @@
+---
+- name: Single-user OVMS endpoint (Qwen3-8B 64k on the iGPU, draft model, prefix-cache warm-up)
+  ansible.builtin.import_tasks: ovms.yml

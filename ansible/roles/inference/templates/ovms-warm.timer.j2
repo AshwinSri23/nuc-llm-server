@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily OVMS prefix-cache re-warm after the date changes (00:01 UTC)
+
+[Timer]
+OnCalendar=*-*-* 00:01:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

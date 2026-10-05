@@ -1,0 +1,3 @@
+project_dir: /opt/ai-inference          # server scripts are synced here; the units run them from it
+models_dir: /var/lib/ai-inference/models  # OpenVINO models (ov/) and original weights for the 64k export (hf/)
+warmup_dir: /etc/ovms-warm              # optional: request prefixes (*.json) to pre-load into the prefix cache

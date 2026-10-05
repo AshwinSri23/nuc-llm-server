@@ -1,0 +1,35 @@
+# This repository is only the server. Everything below is local working material (benchmarks, experiment code,
+# write-ups, recorded traces, earlier multi-instance design) and is not published.
+.venv/
+.venv-ov/
+__pycache__/
+*.pyc
+ansible/collections/
+ansible/vault-pass
+ansible/inventory/group_vars/nucs/vault.yml*
+ansible/roles/*
+!ansible/roles/common/
+!ansible/roles/inference/
+ansible/roles/common/templates/
+ansible/roles/inference/tasks/instance.yml
+ansible/roles/inference/tasks/placement.yml
+ansible/roles/inference/templates/llama*
+ansible/roles/inference/templates/ov-npu.service.j2
+bench/
+tools/
+deploy/
+docs/
+infra/
+tests/
+analysis/
+monitoring/
+results/
+data/
+third_party/
+.pytest_cache/
+pytest.ini
+scripts/*
+!scripts/ovms_up.sh
+!scripts/ovms_warm.py
+!scripts/export_qwen3_yarn.sh
+!scripts/install.sh

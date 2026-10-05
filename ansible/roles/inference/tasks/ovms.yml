@@ -1,0 +1,31 @@
+---
+# Single-user serving path: OVMS in Docker, Qwen3-8B + 0.6B draft, both on the iGPU.
+- name: Python environment for model downloads and the 64k export (OpenVINO, optimum-intel)
+  ansible.builtin.pip:
+    name: [openvino, openvino-genai, optimum-intel, nncf, huggingface_hub, datasets]
+    virtualenv: "{{ project_dir }}/.venv-ov"
+    virtualenv_command: python3 -m venv
+- name: OpenVINO Qwen3 models (Intel's pre-converted INT4 builds)
+  ansible.builtin.shell: |
+    {{ project_dir }}/.venv-ov/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('OpenVINO/{{ item }}', local_dir='{{ models_dir }}/ov/{{ item }}')"
+  args: {creates: "{{ models_dir }}/ov/{{ item }}/openvino_model.xml"}
+  loop: [Qwen3-8B-int4-ov, Qwen3-0.6B-int4-ov]
+- name: Qwen3-8B with YaRN 64k context (Qwen3-8B is 40,960 natively). Downloads 16.4 GB of
+    original weights and needs ~29 GB peak RAM incl. swap; stop ovms-qwen3 first on small machines.
+  ansible.builtin.command: "{{ project_dir }}/scripts/export_qwen3_yarn.sh"
+  args: {chdir: "{{ project_dir }}", creates: "{{ models_dir }}/ov/Qwen3-8B-int4-yarn64k/openvino_model.xml"}
+  environment: {MODELS_ROOT: "{{ models_dir }}"}
+- name: OVMS image
+  ansible.builtin.command: docker pull openvino/model_server:latest-gpu
+  changed_when: false
+- name: OVMS service unit
+  ansible.builtin.template: {src: ovms-qwen3.service.j2, dest: /etc/systemd/system/ovms-qwen3.service, mode: "0644"}
+  notify: reload systemd
+- name: Enable OVMS service
+  ansible.builtin.systemd_service: {name: ovms-qwen3, enabled: true, state: started, daemon_reload: true}
+- name: Daily prefix-cache re-warm (service + timer)
+  ansible.builtin.template: {src: "{{ item }}.j2", dest: "/etc/systemd/system/{{ item }}", mode: "0644"}
+  loop: [ovms-warm.service, ovms-warm.timer]
+  notify: reload systemd
+- name: Enable daily re-warm
+  ansible.builtin.systemd_service: {name: ovms-warm.timer, enabled: true, state: started, daemon_reload: true}
