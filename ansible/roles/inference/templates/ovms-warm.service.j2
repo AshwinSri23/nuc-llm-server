@@ -6,4 +6,4 @@ Requisite=ovms-llm.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 {{ project_dir }}/scripts/ovms_warm.py {{ warmup_dir }}
+ExecStart=/usr/bin/python3 {{ project_dir }}/scripts/ovms_warm.py {{ ([warmup_dir] + warmup_extra_dirs) | join(' ') }}

@@ -11,7 +11,7 @@ Environment=TOOL_PARSER={{ tool_parser }}
 Environment=REASONING_PARSER={{ reasoning_parser }}
 ExecStart={{ project_dir }}/scripts/ovms_up.sh
 # pre-load any saved request prefixes (warmup_dir/*.json) into the prefix cache; a no-op if there are none
-ExecStartPost=/usr/bin/python3 {{ project_dir }}/scripts/ovms_warm.py {{ warmup_dir }}
+ExecStartPost=/usr/bin/python3 {{ project_dir }}/scripts/ovms_warm.py {{ ([warmup_dir] + warmup_extra_dirs) | join(' ') }}
 TimeoutStartSec=900
 ExecStop=/usr/bin/docker stop ovms-llm
 Restart=always

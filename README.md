@@ -29,6 +29,8 @@ To serve a different OpenVINO model, change `model_repo`, `model_name` and the p
 **Optional warm-up:** save a request prefix your client always sends (its system prompt and tool schemas) as
 `/etc/ovms-warm/<name>.json` (`{"messages": [...], "tools": [...]}`). It is pre-loaded into the cache at service start
 and again daily, with any `Conversation started: <date>` line patched to today, so the first request isn't cold.
+Saved prefixes go stale when the client's prompt changes; a gateway in front of the server can keep a folder
+current from live traffic. Add that folder to `warmup_extra_dirs`.
 
 ## Why this model (measured on this machine)
 Same server settings, same agent workload (a recorded 21-request agent session plus tool-selection and reasoning

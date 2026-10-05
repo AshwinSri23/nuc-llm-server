@@ -1,6 +1,7 @@
 project_dir: /opt/ai-inference          # server scripts are synced here; the units run them from it
 models_dir: /var/lib/ai-inference/models  # OpenVINO models
 warmup_dir: /etc/ovms-warm              # optional: request prefixes (*.json) to pre-load into the prefix cache
+warmup_extra_dirs: []                   # more prefix folders, e.g. one a gateway keeps current from live traffic
 # The served model. Any OpenVINO LLM works; set the matching OVMS tool/reasoning parsers.
 model_repo: OpenVINO/gemma-4-26b-a4b-it-int4-ov
 model_name: gemma-4-26b-a4b
